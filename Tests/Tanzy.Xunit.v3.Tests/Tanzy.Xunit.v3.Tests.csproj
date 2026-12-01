@@ -5,7 +5,7 @@
         <IsTestProject>true</IsTestProject>
         <OutputType>Exe</OutputType>
         <LangVersion>latestmajor</LangVersion>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
         <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
     </PropertyGroup>

@@ -13,7 +13,6 @@
         <LangVersion>latestmajor</LangVersion>
         <Authors>Tanzy</Authors>
         <Copyright>Copyright 2021-2026</Copyright>
-        <SonarQubeTestProject>false</SonarQubeTestProject>
     </PropertyGroup>
 
     <ItemGroup>

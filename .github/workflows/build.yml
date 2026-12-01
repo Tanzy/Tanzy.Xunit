@@ -1,4 +1,4 @@
-name: SonarCloud # Action Name
+name: Build
 on:
   push:
     branches:
@@ -10,31 +10,21 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
   # Disable sending usage data to Microsoft
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  # Project name to pack and publish
-  PROJECT_NAME: Tanzy.Xunit
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
 jobs:
   build:
-    name: Build
+    name: Build and Test
     runs-on: ubuntu-latest
     steps:
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: 21
-          distribution: 'temurin' # Alternative distribution options are available.
-
       - name: Checkout
         uses: actions/checkout@v3
         with:
-          fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
+          fetch-depth: 0 # fetch-depth is needed for GitVersion
 
       - name: Setup .NET Core
-        uses: actions/setup-dotnet@v1
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.x'
+          dotnet-version: '11.x'
 
       #Install and calculate the new version with GitVersion
       - name: Install GitVersion
@@ -46,83 +36,14 @@ jobs:
         uses: gittools/actions/gitversion/execute@v0.10.2
         id: gitversion # step id used as reference for output values
 
-      - name: Display GitVersion outputs
-        run: |
-          echo "MajorMinorPatch ${{ steps.gitversion.outputs.majorMinorPatch }}"
-          echo "NuGetVersionV2: ${{ steps.gitversion.outputs.nuGetVersionV2 }}"
-          echo "CommitsSinceVersionSource: ${{ steps.gitversion.outputs.CommitsSinceVersionSource }}"
-
-      - name: Cache SonarCloud packages
-        uses: actions/cache@v3
-        with:
-          path: ~\sonar\cache
-          key: ${{ runner.os }}-sonar
-          restore-keys: ${{ runner.os }}-sonar
-
-      - name: Cache SonarCloud scanner
-        id: cache-sonar-scanner
-        uses: actions/cache@v3
-        with:
-          path: .\.sonar\scanner
-          key: ${{ runner.os }}-sonar-scanner
-          restore-keys: ${{ runner.os }}-sonar-scanner
-
-      - name: Add dotnet tools directory to Path
-        if: ${{ env.ACT }}
-        run: |
-              echo "::set-env name=PATH::${PATH}:${HOME}/.dotnet/tools"
-
-      - name: Install SonarCloud scanner
-        if: steps.cache-sonar-scanner.outputs.cache-hit != 'true'
-        run: dotnet tool install --global dotnet-sonarscanner
-
-      - name: Install Code Coverage
-        run: dotnet tool install --global dotnet-coverage
-
-      - name: Install JetBrains dotCover
-        run: dotnet tool install --global JetBrains.dotCover.GlobalTool
-
       - name: Restore
         run: dotnet restore
 
-      - name: Extract branch name
-        shell: bash
-        run: echo "branch=${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}" >> $GITHUB_OUTPUT
-        id: extract_branch
-
-      - name: Begin Sonar scan
-        run: |
-          dotnet sonarscanner begin /k:"Tanzy_Tanzy.Xunit" /o:"tanzy" \
-            /d:sonar.login="${{ secrets.SONAR_TOKEN }}" \
-            /d:sonar.host.url="https://sonarcloud.io" /v:${{ steps.gitversion.outputs.semVer }} \
-            /d:sonar.cs.dotcover.reportsPaths=dotCover.Output.html \
-            /d:sonar.coverage.exclusions="**Test*.cs" \
-            /d:sonar.branch.name="${{ steps.extract_branch.outputs.branch }}" 
-
-        # Build and test
       - name: Build
-        run: dotnet build --no-incremental --configuration release
+        run: dotnet build -c Release --no-restore -p:Version=${{ steps.gitversion.outputs.semVer }}
 
-      - name: Test
-        #run: |
-        #  dotnet test Tests/**/*.csproj \
-        #    --no-restore \
-        #    --no-build \
-        #    --configuration Release \
-        #    --collect "XPlat Code Coverage" \
-        #    --results-directory TestResults/
-        #run: dotnet-coverage collect "dotnet test" -f xml -o "coverage.xml"
-        #run: dotnet-coverage collect 'dotnet test' -f xml  -o 'coverage.xml'
-        run: dotnet dotcover test --dcReportType=HTML
+      - name: Test (xUnit v2)
+        run: dotnet test Tests/Tanzy.Xunit.Tests/Tanzy.Xunit.Tests.csproj --no-restore --no-build -c Release
 
-
-        #run: |
-        #  dotnet test Tests/**/*.csproj \
-        #      --no-restore \
-        #      --no-build \
-        #      -c release \
-        #      --collect "XPlat Code Coverage" \
-        #      --results-directory TestResults
-
-      - name: End Sonar scan
-        run: dotnet sonarscanner end /d:sonar.login=${{ secrets.SONAR_TOKEN }}
+      - name: Test (xUnit v3)
+        run: dotnet run --project Tests/Tanzy.Xunit.v3.Tests/Tanzy.Xunit.v3.Tests.csproj --no-build -c Release
