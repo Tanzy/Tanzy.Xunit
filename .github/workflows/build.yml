@@ -93,7 +93,7 @@ jobs:
       - name: Begin Sonar scan
         run: |
           dotnet sonarscanner begin /k:"Tanzy_Tanzy.Xunit" /o:"tanzy" \
-            /d:sonar.login="${{ secrets.SONAR_TOKEN }}" \
+            /d:sonar.token="${{ secrets.SONAR_TOKEN }}" \
             /d:sonar.host.url="https://sonarcloud.io" /v:${{ steps.gitversion.outputs.semVer }} \
             /d:sonar.cs.dotcover.reportsPaths=dotCover.Output.html \
             /d:sonar.coverage.exclusions="**Test*.cs" \
@@ -125,4 +125,4 @@ jobs:
         #      --results-directory TestResults
 
       - name: End Sonar scan
-        run: dotnet sonarscanner end /d:sonar.login=${{ secrets.SONAR_TOKEN }}
+        run: dotnet sonarscanner end /d:sonar.token=${{ secrets.SONAR_TOKEN }}
