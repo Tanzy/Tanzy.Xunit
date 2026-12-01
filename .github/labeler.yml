@@ -1,9 +1,14 @@
-# Add 'test' label to any change in the Tests directory
+# Labels applied to pull requests by actions/labeler (v5 format)
 test:
-  - Tests/**/*.cs
-  
+  - changed-files:
+      - any-glob-to-any-file: 'Tests/**/*.cs'
+
 categories:
-  - src/**/Categories/*.cs
- 
+  - changed-files:
+      - any-glob-to-any-file: 'src/**/Categories/*.cs'
+
 workflow:
-  - .github/workflows/*.*
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/workflows/**'
+          - '.github/actions/**'

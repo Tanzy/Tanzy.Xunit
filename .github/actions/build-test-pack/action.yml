@@ -1,0 +1,55 @@
+name: Build, test and pack
+description: Restores, builds and tests the solution, then packs the NuGet packages and uploads them as the "nupkg" artifact.
+
+inputs:
+  version:
+    description: Assembly version to build with (for example 1.2.3 or 1.2.3-beta.1)
+    required: true
+  package-version:
+    description: NuGet package version
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '11.x'
+
+    - name: Restore
+      shell: bash
+      run: dotnet restore
+
+    - name: Build
+      shell: bash
+      run: dotnet build -c Release --no-restore -p:Version="$VERSION"
+      env:
+        VERSION: ${{ inputs.version }}
+
+    - name: Test (xUnit v2)
+      shell: bash
+      run: dotnet test Tests/Tanzy.Xunit.Tests/Tanzy.Xunit.Tests.csproj --no-restore --no-build -c Release
+
+    - name: Test (xUnit v3)
+      shell: bash
+      run: dotnet run --project Tests/Tanzy.Xunit.v3.Tests/Tanzy.Xunit.v3.Tests.csproj --no-build -c Release
+
+    - name: Pack
+      shell: bash
+      run: |
+        for project in Tanzy.Xunit Tanzy.Xunit.v3; do
+          dotnet pack "src/$project/$project.csproj" -c Release --no-build \
+            -p:Version="$VERSION" -p:PackageVersion="$PACKAGE_VERSION" -o ./nupkg
+        done
+      env:
+        VERSION: ${{ inputs.version }}
+        PACKAGE_VERSION: ${{ inputs.package-version }}
+
+    - name: Upload packages
+      uses: actions/upload-artifact@v4
+      with:
+        name: nupkg
+        path: ./nupkg/*.nupkg
+        if-no-files-found: error
+        retention-days: 5
