@@ -9,8 +9,8 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
   # Disable sending usage data to Microsoft
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  # Project name to pack and publish
-  PROJECT_NAME: Tanzy.Xunit
+  # Projects to pack and publish (space separated, each under src/<name>/<name>.csproj)
+  PACKAGE_PROJECTS: Tanzy.Xunit Tanzy.Xunit.v3
   # GitHub Packages Feed settings
   GITHUB_FEED: https://nuget.pkg.github.com/Tanzy/index.json
   GITHUB_USER: Tanzy
@@ -55,7 +55,7 @@ jobs:
           echo "CommitsSinceVersionSource: ${{ steps.gitversion.outputs.CommitsSinceVersionSource }}"
 
       - name: Setup .NET Core
-        uses: actions/setup-dotnet@v1
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.x'
 
@@ -90,8 +90,11 @@ jobs:
       - name: Build
         run: dotnet build -c Release --no-restore -p:Version=${{ steps.gitversion.outputs.semVer }}
 
-      - name: Test
-        run: dotnet test Tests/**/*.csproj --no-restore -c Release --collect "XPlat Code Coverage"
+      - name: Test (xUnit v2)
+        run: dotnet test Tests/Tanzy.Xunit.Tests/Tanzy.Xunit.Tests.csproj --no-restore --no-build -c Release --collect "XPlat Code Coverage"
+
+      - name: Test (xUnit v3)
+        run: dotnet test Tests/Tanzy.Xunit.v3.Tests/Tanzy.Xunit.v3.Tests.csproj --no-restore --no-build -c Release
         #run: dotnet-coverage collect 'dotnet test' -f xml  -o 'coverage.xml'
 
       - name: End Sonar scan
@@ -99,14 +102,21 @@ jobs:
 
       - name: Pack
         if: matrix.os == 'ubuntu-latest'
-        run: dotnet pack -v normal -c Release --no-restore -p:PackageVersion=${{ steps.gitversion.outputs.nuGetVersionV2 }} src/$PROJECT_NAME/$PROJECT_NAME.*proj
+        run: |
+          for project in $PACKAGE_PROJECTS; do
+            dotnet pack -v normal -c Release --no-restore \
+              -p:PackageVersion=${{ steps.gitversion.outputs.nuGetVersionV2 }} \
+              -o ./nupkg \
+              src/$project/$project.csproj
+          done
 
       # Upload NuGet Package to Artifact store
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: nupkg
-          path: ./src/${{ env.PROJECT_NAME }}/bin/Release/*.nupkg
+          path: ./nupkg/*.nupkg
+          if-no-files-found: error
           retention-days: 5
 
 
