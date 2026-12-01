@@ -62,7 +62,7 @@ jobs:
         run: dotnet test Tests/Tanzy.Xunit.Tests/Tanzy.Xunit.Tests.csproj --no-restore --no-build -c Release
 
       - name: Test (xUnit v3)
-        run: dotnet test Tests/Tanzy.Xunit.v3.Tests/Tanzy.Xunit.v3.Tests.csproj --no-restore --no-build -c Release
+        run: dotnet run --project Tests/Tanzy.Xunit.v3.Tests/Tanzy.Xunit.v3.Tests.csproj --no-build -c Release
 
       - name: Pack
         if: matrix.os == 'ubuntu-latest'
