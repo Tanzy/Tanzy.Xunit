@@ -15,11 +15,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tanzy.Xunit.v3", "src\Tanzy
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tanzy.Xunit.v3.Tests", "Tests\Tanzy.Xunit.v3.Tests\Tanzy.Xunit.v3.Tests.csproj", "{235046C7-BC4A-4881-BAE1-D61BDBB11CD6}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{2275DFE7-2F98-46BC-A18F-2159935CBF04}"
-	ProjectSection(SolutionItems) = preProject
-		Directory.Packages.props = Directory.Packages.props
-	EndProjectSection
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
