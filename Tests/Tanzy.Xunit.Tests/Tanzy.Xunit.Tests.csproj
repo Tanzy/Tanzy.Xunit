@@ -8,7 +8,7 @@
 
         <LangVersion>latestmajor</LangVersion>
 
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
     </PropertyGroup>
 
     <ItemGroup>

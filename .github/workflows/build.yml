@@ -24,7 +24,7 @@ jobs:
       - name: Setup .NET Core
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.x'
+          dotnet-version: '11.x'
 
       #Install and calculate the new version with GitVersion
       - name: Install GitVersion
