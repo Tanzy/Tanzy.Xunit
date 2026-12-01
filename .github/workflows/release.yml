@@ -2,7 +2,8 @@
 # approval to release: this workflow builds the published tag and pushes
 # the packages to nuget.org. The tag, minus its "v", is the package version.
 #
-# Keep this file name: the NuGet Trusted Publishing policy refers to it.
+# Publishing uses NuGet Trusted Publishing (no long-lived API key).
+# Keep this file name: the nuget.org Trusted Publishing policy refers to it.
 name: Release
 
 on:
@@ -54,6 +55,9 @@ jobs:
     name: Push to NuGet
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets NuGet/login request a GitHub OIDC token
     steps:
       - name: Download packages
         uses: actions/download-artifact@v4
@@ -64,7 +68,16 @@ jobs:
       - name: List packages
         run: ls -l ./nupkg
 
+      # NuGet Trusted Publishing: swaps the OIDC token for a short-lived
+      # (1 hour) API key. Needs a policy on nuget.org for this repository and
+      # workflow file, and the NUGET_USER secret (the nuget.org profile name).
+      - name: NuGet login
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Push to nuget.org
-        run: dotnet nuget push "./nupkg/*.nupkg" --api-key "$NUGET_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push "./nupkg/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
         env:
-          NUGET_KEY: ${{ secrets.NUGET_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
