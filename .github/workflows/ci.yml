@@ -1,12 +1,22 @@
 # Builds and tests every pull request and every push to main.
 # On main it also creates or updates the draft GitHub release; publishing
 # that draft triggers release.yml, which pushes the packages to NuGet.
+#
+# Pushes to main that only change documentation don't run this workflow, so
+# a docs-only merge never creates or updates a draft release. Pull requests
+# are still built whatever they change. Run it by hand (workflow_dispatch)
+# to refresh the draft anyway.
 name: CI
 
 on:
   pull_request:
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.github/ISSUE_TEMPLATE/**'
   workflow_dispatch:
 
 permissions:
