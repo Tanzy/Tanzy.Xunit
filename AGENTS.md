@@ -122,7 +122,8 @@ before committing**. CI builds the real `net11.0` targets.
 - `actions/labeler` adds `test`, `categories` and `workflow` labels
   automatically. Release notes are grouped by the `feature`/`enhancement`,
   `fix`/`bugfix`/`bug`, `chore` and `workflow` labels, so add the right one.
-- Merging to `main` updates a **draft** GitHub release. Publishing that draft
+- Merging to `main` updates a **draft** GitHub release (docs-only merges are
+  skipped, see `paths-ignore` in `ci.yml`). Publishing that draft
   (a maintainer action) triggers `release.yml`, which pushes both packages to
   nuget.org. Agents should never publish releases or push packages. Details in
   [docs/release.md](docs/release.md).

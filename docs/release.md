@@ -4,7 +4,7 @@
 
 | File | Trigger | What it does |
 | --- | --- | --- |
-| `.github/workflows/ci.yml` | every PR, push to `main`, manual | Builds, tests and packs; labels PRs; on `main` updates the draft release |
+| `.github/workflows/ci.yml` | every PR, push to `main` (except docs-only), manual | Builds, tests and packs; labels PRs; on `main` updates the draft release |
 | `.github/workflows/release.yml` | a GitHub release is **published** | Builds the release tag, tests, packs and pushes both packages to nuget.org |
 | `.github/workflows/codeql-analysis.yml` | PRs and pushes to `main` | CodeQL code scanning |
 | `.github/workflows/workflow-cleanup.yml` | manual | Deletes old workflow runs |
@@ -26,7 +26,11 @@ in a commit message).
 
 ## Release flow
 
-1. A PR merges to `main`.
+1. A PR merges to `main`. If every changed file is documentation (`**/*.md`,
+   `docs/**`, `LICENSE`, `.github/ISSUE_TEMPLATE/**`), `ci.yml` doesn't run and
+   the draft is left alone; the PR still appears in the notes the next time a
+   code change updates the draft. Because `README.md` is packed into the
+   packages, a README-only change reaches nuget.org with the next code release.
 2. `ci.yml` builds and tests `main`, then `release-drafter` creates or updates
    a single **draft** GitHub release named after the GitVersion version
    (tag `v<major>.<minor>.<patch>`), with notes grouped by PR label
